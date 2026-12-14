@@ -60,10 +60,9 @@ BOOKS = [
 ]
 VERSION_1 = (14, 15, 20)
 SHORT = (16, 17, 18, 19)
-# rainbow-emu's I2S plays 44,100 frames a second whatever rate the firmware sets, and on the 4G Color 1.2.1 hands
-# 22.05 kHz audio to it unconverted, so in the emulator those books play twice as fast, on stock as with the core.
-# The runs that time playback use the 44.1 kHz books; the rest allow for the speed.
-SPEED = [2 if "22.05" in name else 1 for name, _ in BOOKS]
+# 1.2.1 hands 22.05 kHz audio to the I2S unconverted and sets the codec to 22.05 kHz, which rainbow-emu models
+# from ticket 0264 on: the 4 h 22.05 kHz books, resumed a minute before their end, must play at their own speed.
+AT_22_KHZ = (16, 17)
 # Music > Songs, past the 21 books to the first song, which is 1 s long like the 9 after it.
 SONGS = ("wait 10s\npress select\nwait 1s\npress select\nwait 1s\nturn 4\n" + "turn 5\nwait 100ms\n" * 3
          + "press select\nwait 1s\n" + "turn 5\nwait 100ms\n" * 21
@@ -241,7 +240,7 @@ class AudiobooksInEmulator(unittest.TestCase):
             jobs[f"core-start-{i}"] = ("core", "books", open_book(i) + "press select\nwait 3s\nscreenshot a.png\n")
             jobs[f"core-bm20-{i}"] = ("core", "bm20", open_book(i) + "press select\nwait 3s\nscreenshot a.png\n")
         end = "press select\nwait 3s\nscreenshot a.png\nwait 49s\nscreenshot b.png\n"
-        for i in LAST_BLOCK:
+        for i in LAST_BLOCK + AT_22_KHZ:
             jobs[f"core-bm1-{i}"] = ("core", "bm1", open_book(i) + end)
         for i in (11, 19):
             jobs[f"stock-bm1-{i}"] = ("stock", "bm1", open_book(i) + end)
@@ -308,7 +307,7 @@ class AudiobooksInEmulator(unittest.TestCase):
         for i, (name, length_ms) in enumerate(BOOKS):
             elapsed, remaining = self.times[f"core-start-{i}"]["a"]
             self.assertIsNotNone(elapsed, name)
-            self.assertIn(elapsed, range(SPEED[i], 3 * SPEED[i] + 1), name)
+            self.assertIn(elapsed, range(1, 4), name)
             self.assertAlmostEqual(elapsed - remaining, length_ms // 1000, delta=1, msg=name)
 
     def test_every_book_resumes_at_its_bookmark_20_minutes_before_its_end(self):
@@ -318,7 +317,7 @@ class AudiobooksInEmulator(unittest.TestCase):
             elapsed, remaining = self.times[f"core-bm20-{i}"]["a"]
             bookmark = (length_ms - 20 * 60_000) // 1000
             self.assertIsNotNone(elapsed, name)
-            self.assertIn(elapsed - bookmark, range(0, 4 * SPEED[i]), name)
+            self.assertIn(elapsed - bookmark, range(0, 4), name)
             self.assertAlmostEqual(elapsed - remaining, length_ms // 1000, delta=1, msg=name)
 
     def test_a_book_resumed_a_minute_before_its_end_starts_and_plays_to_its_end(self):
@@ -335,6 +334,17 @@ class AudiobooksInEmulator(unittest.TestCase):
         self.assertEqual(self.times["stock-bm1-11"]["a"], (None, None))
         self.assertIsNotNone(self.times["stock-bm1-19"]["a"][0])
         self.assertEqual(self.times["stock-bm1-19"]["b"], (None, None))
+
+    def test_a_22_khz_book_plays_at_its_own_speed(self):
+        # 49 s after the first screen, a 22.05 kHz book is 48 to 50 s on, not twice that.
+        for i in AT_22_KHZ:
+            name, length_ms = BOOKS[i]
+            t = self.times[f"core-bm1-{i}"]
+            bookmark = (length_ms - 60_000) // 1000
+            self.assertIsNotNone(t["a"][0], name)
+            self.assertIn(t["a"][0] - bookmark, range(0, 4), name)
+            self.assertIsNotNone(t["b"][0], name)
+            self.assertIn(t["b"][0] - t["a"][0], range(48, 51), name)
 
     def test_a_scrub_near_the_end_of_the_longest_book_plays_on_from_where_it_was_let_go(self):
         for i in (10, LONGEST):

@@ -668,6 +668,9 @@ means checked in the emulator or the image, P that a player still has to confirm
   firmware sets, and 3.1.1 plays the same books at their speed in RainbOS 4G's same test, so 3.1.1 must convert
   22.05 kHz audio in software and 1.2.1 must hand it to the I2S as it is, presumably with the codec set to 22.05 kHz,
   which rainbow-emu does not model. Not checked in the code. The tests time playback on 44.1 kHz books.
+  Ticket 0264 checked it: 1.2.1 writes the WM8975's R8 `0x77`, 22.05 kHz, when a 22.05 kHz book or WAV starts and
+  `0x63`, 44.1 kHz, for 44.1 kHz audio (V, the emulator's codec log); 3.1.1 writes only `0x63`. rainbow-emu now plays
+  the I2S at R8's rate, and `test_audiobooks.py` checks the 4 h 22.05 kHz books play at their own speed.
 
 ## Since then: the browsing extensions (ticket 0237)
 
