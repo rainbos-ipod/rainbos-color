@@ -10,8 +10,9 @@ and a `bl` or `b` into it at each hook site. Each hook site's write carries the 
 replaces, which the installer checks before writing. With --stock, the build also checks those instructions against
 the stock binary itself.
 
-The About screen's Version row reads "RainbOS Color <version>" in place of Apple's 1.2.1. rainbos-tools'
-release.py passes the release's version with --version; a developer build without it reads "RainbOS Color dev".
+The About screen's Version row reads "RainbOS <version>" in place of Apple's 1.2.1, as on every model; the model's
+name is in the release's manifest. rainbos-tools' release.py passes the release's version with --version; a
+developer build without it reads "RainbOS dev".
 The version is part of the core, so cores built with different versions differ.
 """
 
@@ -133,7 +134,7 @@ def main():
         "description": "Safe-boot check, heap report in RainbOS\\heap.txt, the extension loader, which loads "
                        "RainbOS\\ext\\*.rbx and logs to RainbOS\\load.txt, extension strings and menu items, "
                        "audio stages, the unmount notice, the crash screen, and About's Version row reading "
-                       f"\"RainbOS Color {a.version}\" on the 4G Color's RetailOS 1.2.1 (ticket 0234).",
+                       f"\"RainbOS {a.version}\" on the 4G Color's RetailOS 1.2.1 (ticket 0234).",
         "stock_sha256": STOCK_SHA256,
         "writes": writes,
     }

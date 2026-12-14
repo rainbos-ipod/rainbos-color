@@ -615,7 +615,8 @@ or the image, P that a player still has to confirm it.
   Audiobooks `0x27b3`, EQ `0x27c5`, Compilations `0x2847`, Sound Check `0x2846`, Clicker `0x27e8`; the Color has no
   Contrast item. The main menu's list is Menu `0x2513`, 25 items. `0x27a1` shows "On", so `RAINBOS_STR_ON` holds.
 - **About (V).** The About screen's frame is 3.1.1's: the version at `sp + 4` and the counted string at
-  `sp + 0x68`. "RainbOS Color 0.10" and "RainbOS Color safe" fit beside a whole "Version" label.
+  `sp + 0x68`. "RainbOS Color 0.10" and "RainbOS Color safe" fit beside a whole "Version" label, so
+  the shorter "RainbOS 0.10" does too.
 - **The disk (V).** The ATA device object keeps the model at `+0x13` and the firmware revision at `+0x3b`, as on
   3.1.1: the core reads "TOSHIBA MK2004GAL" and "JC102A", and an iFlash adapter's names.
 - **The crash record (V, P).** A record put in fast RAM at `0x40015200` at reset is still there when the parse

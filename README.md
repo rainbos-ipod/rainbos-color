@@ -12,10 +12,10 @@ and the installer learns the 4G Color in ticket 0186. For the 4G with a black-an
 ## In every install
 
 - **Safe start.** To run RainbOS with no features, hold Menu and Play from the reset until the menu shows. About
-  then reads RainbOS Color safe.
+  then reads RainbOS safe.
 - **A crash screen.** If a feature crashes, the iPod names it on a screen of its own, in red and white, and leaves
   it out at the next start, instead of restarting over and over.
-- **About** reads RainbOS Color and its version in place of Apple's 1.2.1.
+- **About** reads RainbOS and its version in place of Apple's 1.2.1.
 
 The fixes RainbOS 4G carries for Apple's bugs, which 1.2.1 has too, come to the Color in ticket 0235.
 
@@ -55,7 +55,7 @@ python3 $T/release.py --model ipod-4g-color --firmware . --tag v0.1.0 --stock Fi
 ```
 
 `release.py` writes `build/release`, with the core's patch and `rainbos-color-manifest.json`, whose compatibility
-target is `ipod-4g-color` and whose `about` is "RainbOS Color 0.1"; the manifest's fields are rainbos-4g's
+target is `ipod-4g-color` and whose `about` is "RainbOS 0.1", what About shows; the manifest's fields are rainbos-4g's
 [release manifest](https://github.com/rainbos-ipod/rainbos-4g/blob/main/docs/release-manifest.md). Without
 `--core-only` it also builds hello and every extension whose `models` lists `ipod-4g-color`, and keeps their
 versions in `tools/release-record.json`. A `vX.Y.Z` tag runs the same through `.github/workflows/release.yml`,

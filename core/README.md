@@ -15,9 +15,9 @@ describes each part at length), ported by ticket 0234 to the addresses of
   data volume, `0xd8ad8`.
 - **One file read** of `RainbOS\hello.txt`, and **the disk type**, from the ATA device object at `*0x105f0508`.
 - **Heap report.** `RainbOS\heap.txt`, as on the 4G, read from 1.2.1's heap pool (below).
-- **About.** The Version row reads `RainbOS Color <version>`, or `RainbOS Color safe` after a safe boot, from the
-  hook at `0x7f720`. On the Color's 220-pixel screen the label "Version" stays whole beside a version of up to 4
-  characters.
+- **About.** The Version row reads `RainbOS <version>`, or `RainbOS safe` after a safe boot, as on every model,
+  from the hook at `0x7f720`; the model's name is in the release's manifest. The label "Version" stays whole beside
+  a version of up to 4 characters.
 - **Crash screen**, in colour (below).
 
 ## What differs from RainbOS 4G's core
@@ -29,9 +29,9 @@ describes each part at length), ported by ticket 0234 to the addresses of
   `add_option` return -1, as the API allows when Apple's screen objects are not there ([list.c](list.c)). So the
   core does not hook the Artists count or Apple's hold-Select add.
 - **Where the core lives.** Apple's statics begin at `0x530000`, 51,948 bytes past `osos`'s stock end, against
-  233,708 on the 4G mono. The core's code fits there: it is linked at `0x523520` and is 33,704 bytes in a
-  developer build, with its `.noinit` crash record after it, 33,992 bytes in all. Its working memory does not:
-  `.bss` is 61,680 bytes, 36,864 of them the heap report's buffer, and code and `.bss` together would need 95,672
+  233,708 on the 4G mono. The core's code fits there: it is linked at `0x523520` and is 33,692 bytes in a
+  developer build, with its `.noinit` crash record after it, 33,976 bytes in all. Its working memory does not:
+  `.bss` is 61,680 bytes, 36,864 of them the heap report's buffer, and code and `.bss` together would need 95,656
   of the 51,936 bytes. Placing `.bss` in Apple's heap at boot would not do,
   because Apple's resource and script lookups call the core before the parse driver runs, and the crash screen's
   stacks must exist from the reset. So [core.ld](core.ld) links `.bss` at the top of SDRAM, 96 KiB from
@@ -82,7 +82,7 @@ entry compiled in, `rainbow-installer build` gave the same bytes from the 0.1.0 
   ([test-menu](test-menu)), hello's item at the end of Music in English and French, an extension's Settings item
   showing Off and On ([test-setting](test-setting)), the unmount notice as a computer takes the player over USB
   ([test-unmount](test-unmount)), nothing written on USB power, and About on stock (1.2.1), on a developer build
-  (RainbOS Color dev) and on a release build (RainbOS Color 0.1). Screens are compared by SHA-256 of pixels from
+  (RainbOS dev) and on a release build (RainbOS 0.1). Screens are compared by SHA-256 of pixels from
   runs checked by eye.
 - `test_crash.py` crashes the player with [crash-test](crash-test) five ways, an undefined instruction and a data
   abort in the extension on the CPU, one as it loads, one on the COP and one in Apple's code, reads the crash

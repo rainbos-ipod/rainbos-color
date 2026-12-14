@@ -1651,12 +1651,12 @@ void core_boot(u32 driver)
 #endif
 
 /* Called from hook_about_version with Apple's version, "1.2.1", formatted in its buffer of 100 bytes; replaces it
- * with "RainbOS Color <version>", or "RainbOS Color safe" after a safe boot (ticket 0138), short enough on the
- * Color's 220-pixel screen that Apple's "Version" label stays whole beside it. */
+ * with "RainbOS <version>", or "RainbOS safe" after a safe boot (ticket 0138), as on every model: the model's name
+ * is in the release's manifest, not on the player. */
 void core_about_version(char *text)
 {
-    static const char version[] = "RainbOS Color " RAINBOS_VERSION;
-    static const char safe[] = "RainbOS Color safe";
+    static const char version[] = "RainbOS " RAINBOS_VERSION;
+    static const char safe[] = "RainbOS safe";
     init();
     const char *row = state.safe_boot ? safe : version;
     u32 i = 0;
