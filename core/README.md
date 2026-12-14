@@ -136,9 +136,9 @@ on the other:
   [research/0235-eq-cost](../research/0235-eq-cost) (`cargo build --release` there): R & B and Bass Booster cost at
   least 1.2 and 1.0 million fewer a second. RainbOS 4G's Custom preset run waits for Custom EQ on the Color.
 - `test_audiobooks.py` is RainbOS 4G's on testlib's long audiobook set, with the disk scripts in
-  [audiobooks](audiobooks) from rainbos-4g's research/0052-audiobooks. In rainbow-emu the Color plays 22.05 kHz
-  audio twice as fast, on stock too, so the runs that time playback use 44.1 kHz books, the chapter books among
-  them.
+  [audiobooks](audiobooks) from rainbos-4g's research/0052-audiobooks. 1.2.1 sends 22.05 kHz audio to the I2S as
+  it is and sets the codec's rate, which rainbow-emu models from ticket 0264 on; a run checks that the 4 h 22.05 kHz
+  books play at their own speed.
 - `test_now_playing_list.py` plays Shuffle Songs, Songs, Albums and Repeat All on 1,000 and 5,000 tracks with and
   without `NOW_PLAYING_FIXES`, reads free heap from 1.2.1's heap pool and "n of N" off Now Playing. RainbOS 4G's
   Up Next run waits for Up Next and Options on the Color (tickets 0236 and 0237).
