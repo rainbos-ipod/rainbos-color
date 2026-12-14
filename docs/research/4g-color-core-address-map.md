@@ -667,3 +667,30 @@ means checked in the emulator or the image, P that a player still has to confirm
   firmware sets, and 3.1.1 plays the same books at their speed in RainbOS 4G's same test, so 3.1.1 must convert
   22.05 kHz audio in software and 1.2.1 must hand it to the I2S as it is, presumably with the codec set to 22.05 kHz,
   which rainbow-emu does not model. Not checked in the code. The tests time playback on 44.1 kHz books.
+
+## Since then: the playback extensions on 1.2.1 (ticket 0236)
+
+Gapless, Custom EQ, Crossfeed, Mono Audio and Volume Limit build for the Color from rainbos-extensions; the names
+they needed are in [sdk/apple.ld](../../sdk/apple.ld)'s ticket 0236 block. V means checked against Apple's code side
+by side with capstone and in rainbow-emu; P needs a player.
+
+- **Gapless's engine (V).** Every engine field from `+0x1000` on is 4 bytes further on: the output queue at `+0x2e84`,
+  the running flag `+0x1944`, the decoder-output counters `+0x194c` to `+0x195c` and `+0x1964`, the command byte
+  `+0x1318` and its arguments from `+0x131c`, the start mode `+0x2998`. The command numbers (5 play, 3 nothing,
+  `0x1a` EQ flags, `0x1f` EQ preset) and the output queue's fields (`+0x60`, `+0xdc`, `+0xe8`, `+0x678`) are 3.1.1's;
+  1.2.1 has one command more, `0x32`. The track set-up stores `sl`, not `r0`, into the running flag at `0x1514c0`.
+- **1.2.1 sets up every track as for another decoder (V).** The track set-up writes 1 to the engine's `+0x34`
+  (`0x1514c8`), and while it is 1 the next track's set-up takes the other-decoder path even for the same decoder
+  (`0x150f0c`), which stops the output (`0x1a43b4`). 3.1.1 has no such word and reuses the decoder. Gapless clears it
+  when it arms a handoff and puts it back when a key cancels one; with it cleared, the joins are seamless and
+  MP3 and AAC trim as on the 4G. Why 1.2.1 resets the decoder each track is not known (P: listen for a click or a
+  decoder fault at the joins on a player).
+- **Two codec drivers (V).** `0x1af130` is 3.1.1's WM8975 register write `0x160478`, same fields; `0x1af0b0`, beside
+  it, keeps `0x3a` registers at `+0x74` for another codec. rainbow-emu's Color is a WM8975, as Rockbox drives the
+  Color; Volume Limit's tests pass through `0x1af130`. Which a real Color or Photo runs is a player's question (P).
+- **Preferences and EQ (V).** The volume ceiling moved from preferences `+0xb48` to `+0xb58`. The EQ filter table
+  word `0x105b556c` holds the second table, `0x105331a8`, 55 records with record 0 empty, as 3.1.1's; the count word
+  is `0x1053290c`. Settings' About row is value `0x25a7` (3.1.1 `0x25ae`); its arrow shows on Custom EQ's row.
+  Preferences keep the EQ name at file offset `0x8ea`, as on 3.1.1 (the player's clear at `0x4499c` reads `0x8f2`).
+- **The preferences word.** `apple_preferences`, `0x1054eaa0`, reads 0 until something plays (ticket 0237, V over
+  GDB); Gapless reads it only while a track plays.
