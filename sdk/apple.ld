@@ -6,8 +6,7 @@
  * (docs/research/4g-color-core-address-map.md, which gives how each was found and checked). The arguments, registers
  * and meaning are rainbos-4g's apple.ld's unless the note says what changed; each note gives the 3.1.1 address.
  *
- * Left out, because 1.2.1 has no counterpart: site_marquee_stepped and site_marquee_pause (1.2.1's marquee is
- * simpler, so Long Names needs another design) and apple_heap_free (1.2.1's allocator is a pool object, see
+ * Left out, because 1.2.1 has no counterpart: apple_heap_free (1.2.1's allocator is a pool object, see
  * core/core.c). Left out until an extension's port maps them: the entries rainbos-4g added after ticket 0178, such
  * as apple_mkdir, apple_list_view, apple_preferences, apple_interface, apple_volume_set, the codec, EQ filter and
  * fast-RAM words and the script offsets of Rating, show notes and Hold Menu. */
@@ -227,3 +226,17 @@ apple_string_np_counter    = 0x332a;  /* 0x3326, Now Playing's counter, "3 of 12
 apple_string_notes_title   = 0x5581;  /* 0x5001, the show notes' title (address map: the provider 0x7d7c4) */
 apple_string_notes_length  = 0x5582;  /* 0x5002, its length */
 apple_string_notes_text    = 0x5584;  /* 0x5004, its description */
+
+/* Ticket 0259: Long Names. 1.2.1 has no counterpart of 3.1.1's two sites (address map), so these are new sites under
+   the same names, with other registers; long-names/long_names.c handles them behind RAINBOS_MODEL_IPOD_4G_COLOR. A
+   scrolling text view, class 0x3180, keeps 3.1.1's words 0xd0 further on: its step interval at + 0x1b0, start pause
+   + 0x1b4, step + 0x1b8, offset (0 or less) + 0x1bc, text's width + 0x1c0, that plus the gap + 0x1c4, the gap
+   + 0x1c8, and at + 0x1f4 the byte that asks for a pause before the next step. */
+apple_view_frame     = 0xaec48;  /* 3.1.1 0x9868c: (view, frame) writes the view's frame, {top, left, bottom, right} */
+site_marquee_stepped = 0xe44c0;  /* 0xe44b0, the step (3.1.1's 0xc42e8, with no frame, no partway pause and no test
+                                    for the end), has stepped and stored the offset: r0 the view, r1 the offset; it
+                                    next puts the offset back to 0 and sets the pause byte if the name and gap have
+                                    gone by; ldr r2, [r0, #0x1c4] */
+site_marquee_pause   = 0xf73d8;  /* 0xf7388 (3.1.1's 0xd2a78) times a pause with the start pause as it is, whatever
+                                    the offset, and loads it next: r4 the view, its frame at sp + 4;
+                                    ldr r1, [r4, #0x1b4] */

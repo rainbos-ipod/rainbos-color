@@ -525,7 +525,8 @@ All V, from the image, unless marked.
 6. **The crash screen** draws 2-bit pixels through the mono's LCD bridge. The Color needs an RGB565 driver for its
    220 x 176 screen through `0x70008a00`, and its backlight's (R, P).
 7. **Long Names' sites** (`site_marquee_stepped`, `site_marquee_pause`) have no 1:1 counterpart: 1.2.1's marquee is
-   simpler. That is the Long Names extension's port, not the core's.
+   simpler. That is the Long Names extension's port, not the core's; ticket 0259 gives the two names new sites (last
+   section).
 8. **The cached-read fix** has to be redone on `0xd2c60`, after a run shows what still fails.
 
 ## The core's size against the Color's growth room
@@ -731,3 +732,43 @@ by side with capstone and in rainbow-emu; P needs a player.
   Preferences keep the EQ name at file offset `0x8ea`, as on 3.1.1 (the player's clear at `0x4499c` reads `0x8f2`).
 - **The preferences word.** `apple_preferences`, `0x1054eaa0`, reads 0 until something plays (ticket 0237, V over
   GDB); Gapless reads it only while a track plays.
+
+## Since then: Album Mix and Long Names (ticket 0259)
+
+Found in rainbow-emu `--model color` with the core, through a scratch extension's log, and by reading the image beside
+3.1.1's. V as above; P needs a player.
+
+- **Album Mix (V).** `site_shuffle_albums`, `0xf4060`, is `ldrb r2, [r0, #0x92]`, right after `0xf405c` loads the
+  hidden flag, the settings' `+0x93`, into r3, as at 3.1.1's `0xd0b30`; the extension's handler sets r3 there
+  unchanged. Read over GDB at `0x44f6c` and `0xf406c` as the core's `test_shuffle.py` reads them, with the random
+  state 0x1e3779b1, Album Mix On builds the same list as the hidden flag set by hand: every album together, its
+  songs shuffled, all 40 songs once. With Album Mix Off, Shuffle Albums and Shuffle Songs build stock's lists.
+- **1.2.1's lists already scroll their highlighted row (V).** Every music list View, `0x3301` to `0x3309` and
+  `0x330e`, holds two list records of 76 bytes, class `0x1780`, against 3.1.1's one: the plain row and a highlighted
+  row whose label is the scrolling text view, class `0x3180`, with Playlists' timing on 3.1.1: a step of 8 px every
+  140 ms, 1.25 s at the start and a 25 px gap. Read for Artists (rows `-0x106` plain, `-0x107` scrolling), Albums
+  (`-0xfd`, `-0xfe`), Composers, Genres, `0x3308` and `0x3309`; Songs' highlighted row scrolls on stock in Long
+  Names' test. Now Playing's title, View `0x3320`, steps 4 px after 5 s. So the resource half of
+  Long Names, which gives 3.1.1's lists that second record, has nothing to do on 1.2.1, and stock 1.2.1 already
+  runs a long name past in the highlighted row as a ticker.
+- **The marquee (V).** The step `0xe44b0` (3.1.1's `0xc42e8`) subtracts the step from the offset at `+0x1bc`, and
+  when the name and the gap have gone by, `[r0, #0x1c4]` negated, puts it back to 0 and sets the pause byte `+0x1f4`;
+  it reads no frame, has no pause partway and no test for the end, and ends in `b 0xa50fc` at `0xe44dc`, which a
+  hook cannot displace. The timer's handler at `0x8b500` clears the pause byte, steps through the view's vtable
+  `+0xe8`, then calls the pause function `0xf7388` (3.1.1's `0xd2a78`) with the byte; text set anew (`0x5a898`) and
+  the reset `0xf396c` call it with 1. `0xf7388` reads the view's frame with `0xaec48` (3.1.1's `0x9868c`, the same
+  instructions) into `sp + 4`, returns if the name fits, and times a pause with `[r4, #0x1b4]` at `0xf73d8`, the
+  only load of the start pause there, whatever the offset: 3.1.1's `* 3 / 10` partway is gone with the partway pause.
+- **Long Names on 1.2.1 (V).** Two new sites under rainbos-4g's names, in `sdk/apple.ld`:
+  `site_marquee_stepped` at `0xe44c0`, `ldr r2, [r0, #0x1c4]`, after the step has stored the offset (r0 the view,
+  r1 the offset), and `site_marquee_pause` at `0xf73d8`, `ldr r1, [r4, #0x1b4]` (r4 the view, its frame at
+  `sp + 4`); and `apple_view_frame`, `0xaec48`. The extension's Color code knows a list row's view by its 140 ms,
+  8 px and 25 px. After a step it reads the frame and, as on the 4G mono, stops the name with its end at the right
+  edge and sets the pause byte, and after the pause there puts the offset back to 0 with the byte set, which pauses
+  for the start pause; elsewhere it sets the byte after each 90% of the view's width while more than the gap is
+  left, as 3.1.1's step does. Since Apple's own wrap never comes once the name stops at its end, Apple's test after
+  the site finds nothing to do. Before each pause it writes the pause it wants into `+0x1b4`, which Apple then
+  loads: 1.25 s at the start and at the end, 840 ms partway. The times measured in rainbow-emu on Songs' long
+  title are the 4G mono's: 1.25 s at the start, 8 px each 140 ms, 840 ms at 184 px, the end at 204 px for 1.26 s,
+  back to the start for 1.26 s. Nothing else hooks either site.
+- **Uncertain (P).** That a player's 1.2.1 draws the rows as rainbow-emu does, and the feel of the pauses.
