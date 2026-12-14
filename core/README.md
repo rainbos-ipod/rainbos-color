@@ -19,12 +19,31 @@ describes each part at length), ported by ticket 0234 to the addresses of
   from the hook at `0x7f720`; the model's name is in the release's manifest. The label "Version" stays whole beside
   a version of up to 4 characters.
 - **Crash screen**, in colour (below).
+- **Fixes for Apple's bugs** (ticket 0235), each as RainbOS 4G's core makes it, at 1.2.1's addresses, which 1.2.1
+  still needs every one of:
+  - **Shuffle fixes.** `SHUFFLE_FIXES` in [build.py](build.py) rewrites the album shuffle's inner loop at `0x451c4`
+    (Bug 3: songs swapped across albums, some played twice and others never, in the hidden mode that shuffles
+    songs within albums) and the random index's seeding at `0xc0798` (Bug 2: a seed of 0, `0x7fffffff` or
+    `0x80000001` stalls the generator one past the end of the list).
+  - **WAV fix.** `WAV_FIXES` turns the add at `0x49fa4` into `mov r0, r0`, so the decoder `0x49f64` plays each WAV
+    track's last 1,152 frames.
+  - **EQ pre-cut.** As the EQ loader `0x13cf1c` fills the EQ block at `0x40000f98`, `hook_eq_precut` at `0x13d054`
+    has [eq.c](eq.c) lower the preset's software stages by their peak gain, so no preset clips.
+  - **Fast EQ.** The EQ veneer's literal at `0xf55c` points at `core_eq_run`, and [eqfast.S](eqfast.S)'s filter
+    passes replace Apple's EQ code in fast RAM at `0x40000314` and `0x400008b0`: Apple's samples for about a
+    third fewer CPU instructions.
+  - **Long audiobook fixes.** `AUDIOBOOK_FIXES` and the routines at the end of [hooks.S](hooks.S): version 1 `mdhd`
+    (`0x17c380`), exact seek and skip positions (`0x51e238`, `0x51db18`), chapter times at any timescale
+    (`0x150708`), up to 1,024 chapters in three tables of the core's `.bss`, and the cached read at a file's end
+    (`0xd2dc4`), which 1.2.1 rewrote but did not fix.
+  - **Now Playing list fix.** `NOW_PLAYING_FIXES` branches over the first instruction of `0x795cc`, `0x673f0` and
+    `0x2de14` to [now_playing.c](now_playing.c), so Shuffle Songs costs 20 bytes a track less.
+
+  The address map's last section has what the runs showed.
 
 ## What differs from RainbOS 4G's core
 
-- **Not yet here.** The fixes for Apple's bugs (both shuffle bugs, the WAV early stop, the long audiobook limits,
-  the Now Playing list memory and the EQ pre-cut and fast EQ) come in ticket 0235; 1.2.1 has every one of them.
-  Extension lists and Options (API 1.3 and 1.8) need IDs the address map did not find on 1.2.1, the browse screens'
+- **Not yet here.** Extension lists and Options (API 1.3 and 1.8) need IDs the address map did not find on 1.2.1, the browse screens'
   view IDs among them, and come with the browsing extensions in ticket 0237: until then `open_list` and
   `add_option` return -1, as the API allows when Apple's screen objects are not there ([list.c](list.c)). So the
   core does not hook the Artists count or Apple's hold-Select add.
@@ -63,13 +82,19 @@ python3 ../rainbos-tools/build_ext.py --model ipod-4g-color --firmware . --stock
 python3 core/test_e2e.py
 python3 core/test_crash.py
 python3 core/test_memory.py
+python3 core/test_shuffle.py
+python3 core/test_eq.py
+python3 core/test_eq_speed.py      # counts instructions with research/0235-eq-cost, if built
+python3 core/test_audiobooks.py
+python3 core/test_now_playing_list.py
 ```
 
-`build.py` compiles `core.c`, `list.c`, `crash.c`, `audio.c`, `hooks.S` and `crash.S` with the flags in
-rainbos-tools' `toolchain.py`, links them with `ld.lld` against [sdk/apple.ld](../sdk/apple.ld), refuses any
-instruction outside ARMv4T, and writes `build/core/rainbos-core.json`, the installer's patch: the core appended to
-`osos` and a branch at each site in `HOOKS`, each write carrying the SHA-256 of the stock bytes it replaces, so the
-patch holds no Apple bytes. `--stock` checks the sites against Apple's binary too.
+`build.py` compiles `core.c`, `eq.c`, `list.c`, `now_playing.c`, `crash.c`, `audio.c`, `hooks.S`, `eqfast.S` and
+`crash.S` with the flags in rainbos-tools' `toolchain.py`, links them with `ld.lld` against
+[sdk/apple.ld](../sdk/apple.ld), refuses any instruction outside ARMv4T, and writes `build/core/rainbos-core.json`,
+the installer's patch: the core appended to `osos`, a branch at each site in `HOOKS`, and the fixes' rewrites, each
+write carrying the SHA-256 of the stock bytes it replaces, so the patch holds no Apple bytes. `--stock` checks the
+sites against Apple's binary too.
 
 The installer has no model entry for the 4G Color until ticket 0186, so the tests build the firmware area with
 [area.py](area.py), which follows the installer's rules: the writes checked against the stock `osos`, `osos` grown
@@ -92,5 +117,28 @@ entry compiled in, `rainbow-installer build` gave the same bytes from the 0.1.0 
 - `test_memory.py` checks that the core tells an iFlash adapter from the Toshiba hard disk and leaves Apple's
   read-ahead cache its 74 blocks.
 
-RainbOS 4G's tests of the fixes, the lists, every extension's memory and USB with every extension loaded wait for
-the tickets that bring those to the Color.
+Each fix's test runs stock 1.2.1, or the core without the fix, beside the core, and shows the bug on the one and not
+on the other:
+
+- `test_shuffle.py` boots stock and the core on a 40-track library, sets Settings > Shuffle, starts Shuffle Songs,
+  and reads over GDB the list the album shuffle `0x44f0c` starts from and the list it builds. Songs and Albums build
+  the same lists on both. With the hidden `+0x93` flag set as the shuffle starts, stock loses 8 songs and the core
+  keeps every album together with its songs shuffled; with the seed read made to answer 0, stock loses a song and the
+  core shuffles all 40.
+- `test_eq.py` is RainbOS 4G's: 73 recordings of 100 Hz, 1 kHz and 10 kHz tones under each EQ row. R & B clips on
+  stock and nothing clips with the core; every preset keeps its shape; with EQ off the core plays stock's samples and
+  the 1,152 frames stock loses at the end of each WAV song.
+- `test_eq_speed.py` checks that the fast EQ plays Apple's samples under Off, Bass Booster, Classical and R & B,
+  clipped ones included, and from SDRAM when fast RAM does not hold its passes, and counts CPU instructions with
+  [research/0235-eq-cost](../research/0235-eq-cost) (`cargo build --release` there): R & B and Bass Booster cost at
+  least 1.2 and 1.0 million fewer a second. RainbOS 4G's Custom preset run waits for Custom EQ on the Color.
+- `test_audiobooks.py` is RainbOS 4G's on testlib's long audiobook set, with the disk scripts in
+  [audiobooks](audiobooks) from rainbos-4g's research/0052-audiobooks. In rainbow-emu the Color plays 22.05 kHz
+  audio twice as fast, on stock too, so the runs that time playback use 44.1 kHz books, the chapter books among
+  them.
+- `test_now_playing_list.py` plays Shuffle Songs, Songs, Albums and Repeat All on 1,000 and 5,000 tracks with and
+  without `NOW_PLAYING_FIXES`, reads free heap from 1.2.1's heap pool and "n of N" off Now Playing. RainbOS 4G's
+  Up Next run waits for Up Next and Options on the Color (tickets 0236 and 0237).
+
+RainbOS 4G's tests of the lists, every extension's memory and USB with every extension loaded wait for the tickets
+that bring those to the Color.

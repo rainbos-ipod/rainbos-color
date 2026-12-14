@@ -631,3 +631,39 @@ or the image, P that a player still has to confirm it.
 - **Disk mode's unmount (V).** `0xd8ad8`'s retry loop goes back to `0xd8adc`, the `mov r0, #0` the map named, so
   a hook there would run every millisecond of a retry. The core takes the function's first instruction, `push {r3,
   lr}`, instead; extensions' unmount notices run once.
+
+## Since then: the fixes for Apple's bugs on 1.2.1 (ticket 0235)
+
+Ticket 0235 ported RainbOS 4G's fixes to 1.2.1 and ran each one's test in rainbow-emu `--model color` on stock
+1.2.1 and on the core. Every bug the map listed is in 1.2.1 and fails its test on stock; none was found absent. V
+means checked in the emulator or the image, P that a player still has to confirm it.
+
+- **Shuffle Bug 2 (V).** Forced to a seed of 0 through `0x5e8`, the timer read `0xa9158` branches to, stock 1.2.1
+  swaps one song of 40 with the word past the end of the list, so the list it plays loses a song and holds a
+  pointer that is not a track. The core's rewrite at `0xc0798` plays all 40, shuffled.
+- **Shuffle Bug 3 (V).** With the hidden `+0x93` flag set at `0xf405c` and the random state 0x1e3779b1, stock's
+  inner album shuffle loses 8 songs of 40 and plays 8 twice, as 3.1.1 does with the same state. The core's rewrite
+  at `0x451c4` plays every song once, each album together. Shuffle Songs and Shuffle Albums build the same lists
+  on the core as on stock.
+- **The WAV early stop (V).** Stock 1.2.1 stops every WAV song 1,152 frames short; with `0x49fa4` rewritten the
+  core plays each to its end and is otherwise sample for sample stock's.
+- **The EQ (V).** 1.2.1's preset table (image `0x1c63a8`) and filter records (`0x4febb8`) are byte for byte 3.1.1's,
+  and R & B clips a -6 dBFS 100 Hz tone on stock. With the pre-cut hook at `0x13d054` nothing clips under any
+  preset. The fast EQ plays Apple's samples, clipped ones included, and saves 1.34 million CPU instructions a
+  second under R & B and 1.24 million under Bass Booster.
+- **The four audiobook limits (V).** Stock 1.2.1 refuses the version 1 books, moves a reopened book's bookmark back
+  about 37 s each time, and keeps 127 chapters; the core fixes each at the map's sites.
+- **The cached read at a file's end (V).** The map left this open: 1.2.1 rewrote the read (`0xd2c60`), but its
+  test of a request that reaches the end, from `0xd2dc4`, still sends it to the copy from the cache, filled or not.
+  Resumed a minute before the end, stock 1.2.1 does not start the 26 h 44.1 kHz stereo book and stops the 14 h
+  44.1 kHz mono and 4 h 44.1 kHz stereo books early. The core branches from `0xd2dc4` to `ab_cache_read`, which reads
+  from the disk unless the segment at the position is filled to the end; one at or past the end goes to
+  `0xd2ee0`, which returns 5, 1.2.1's end of file. Every 44.1 kHz book then plays to its end.
+- **The Now Playing list (V).** `0x795cc`, `0x673f0` and `0x2de14` are 3.1.1's functions with the same list object.
+  The fix saves 20.0 bytes a track in Shuffle Songs (73.6 against 53.6) and 16.0 in order, read from the pool's
+  free bytes at `0x10552df0`.
+- **22.05 kHz audio in the emulator (V for the emulator, P for a player).** In rainbow-emu, 22.05 kHz books play
+  twice as fast on stock 1.2.1 and on the core. The emulator's I2S plays 44,100 frames a second whatever the
+  firmware sets, and 3.1.1 plays the same books at their speed in RainbOS 4G's same test, so 3.1.1 must convert
+  22.05 kHz audio in software and 1.2.1 must hand it to the I2S as it is, presumably with the codec set to 22.05 kHz,
+  which rainbow-emu does not model. Not checked in the code. The tests time playback on 44.1 kHz books.

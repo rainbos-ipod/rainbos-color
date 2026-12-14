@@ -306,6 +306,35 @@ ab_chapter_copy:
     mov     pc, lr
     .ltorg
 
+@ The cached file read 0xd2c60 (3.1.1's 0x57adc, rewritten), from 0xd2dc4, when the cache holds nothing at the
+@ position or less than the request: r4 the open file, r5 the bytes asked for, r6 the cache, r7 the cache segment
+@ that holds the position or 0, r8 the file's first segment and fp the file's size. A segment holds the file from
+@ + 0xc, filled for + 0x10 bytes. Stock reads from the disk when the request ends before the end of the file and
+@ otherwise copies from the cache, filled or not: with nothing cached at the position (r7 0) it walks the segments
+@ from a null pointer, and while the cache is still filling it copies whatever the unfilled buffer holds. Now a
+@ request that reaches the end copies from the cache only when the segment is filled to the end, and reads from the
+@ disk otherwise; one at or past the end returns 5, end of file, as stock's copy does with nothing to copy. Changes
+@ r0 to r3, ip and lr, which the paths taken set before they use them.
+    .global ab_cache_read
+ab_cache_read:
+    mov     r0, r4
+    adr     lr, 1f
+    ldr     pc, =0x79b58            @ the file's position
+1:  add     r1, r0, r5
+    cmp     r1, fp
+    ldrcc   pc, =0xd2df4            @ the request ends before the end: the disk, as stock
+    cmp     r0, fp
+    ldrcs   pc, =0xd2ee0            @ at or past the end: end of file
+    cmp     r7, #0
+    ldreq   pc, =0xd2df4            @ nothing cached here: the disk
+    ldr     r1, [r7, #0xc]
+    ldr     r2, [r7, #0x10]
+    add     r1, r1, r2
+    cmp     r1, fp
+    ldrcc   pc, =0xd2df4            @ the cache is not filled to the end yet: the disk
+    ldr     pc, =0xd2dd8            @ stock's copy from the cache
+    .ltorg
+
 @ r0 points at a big-endian word; returns it. Changes r1 and r2 only.
 ab_be32:
     ldrb    r1, [r0]

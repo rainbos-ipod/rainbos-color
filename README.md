@@ -16,8 +16,14 @@ and the installer learns the 4G Color in ticket 0186. For the 4G with a black-an
 - **A crash screen.** If a feature crashes, the iPod names it on a screen of its own, in red and white, and leaves
   it out at the next start, instead of restarting over and over.
 - **About** reads RainbOS and its version in place of Apple's 1.2.1.
-
-The fixes RainbOS 4G carries for Apple's bugs, which 1.2.1 has too, come to the Color in ticket 0235.
+- **Fixed EQ.** Apple's EQ presets clip loud music; RainbOS lowers each preset by its boost, so none clips.
+- **Faster EQ.** The same sound as Apple's EQ for about a third less of the CPU's work.
+- **Long audiobooks.** Books too long for Apple's player now open. The position no longer drifts. A book can list
+  1,024 chapters, and a book resumed near its end plays to the end.
+- **Shuffle fixes.** Shuffle no longer loses a song when its random numbers stall, and shuffling songs within albums
+  plays every song once.
+- **Bigger libraries in Now Playing.** Shuffle Songs takes 20 bytes a song less of the iPod's memory.
+- **WAV files play to the end.** Apple's player cut the last 26 milliseconds of every WAV track.
 
 ## Go back
 

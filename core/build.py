@@ -139,9 +139,8 @@ WAV_FIXES = [
 # Apple's limits on long audiobooks that ticket 0052 measured on 3.1.1 (rainbos-4g's
 # docs/research/audiobook-limits-measured.md); 1.2.1 has all four, in code that matches 3.1.1's but for addresses.
 # Each entry as in SHUFFLE_FIXES, except that a branch's target may also be the name of a routine in hooks.S's
-# audiobook block, resolved from the link. The 4G's fifth fix, to the cached read at a file's end, is not here:
-# 1.2.1 rewrote that read (0xd2c60) and checks that the cache is filled before it copies, and test_audiobooks.py's
-# scrub to the end of the longest book plays on stock 1.2.1 (README.md).
+# audiobook block, resolved from the link. The fifth fix, to the cached read at a file's end, is redone on 1.2.1's
+# rewritten read.
 UNCACHED = 0x10000000
 AUDIOBOOK_FIXES = [
     # A version 1 mdhd: the MP4 parser's mdhd case refuses any version but 0. Its branch to the refusal at 0x17c3ec
@@ -206,6 +205,14 @@ AUDIOBOOK_FIXES = [
     ]),
     (0x10447C, "0d0637aae9acec099f715666362c69085c6b24f2f0b0242d07ab91dea6e9cc8f", [
         ("addr", "ab_player_chapters"),  # was 0x1054eac0
+    ]),
+    # The last partial 32 KiB block of a file: 1.2.1's cached file read 0xd2c60, rewritten from 3.1.1's 0x57adc
+    # around the position getter 0x79b58, still copies any request that reaches the end of the file from the cache,
+    # whether the cache holds it or not. Resumed a minute before the end, the 26 h and 28 h 44.1 kHz stereo books do
+    # not start and the others stop early, on stock 1.2.1 as on 3.1.1 (test_audiobooks.py). ab_cache_read reads such
+    # a request from the disk unless the cache is filled to the end.
+    (0x0D2DC4, "fc19b7ef24fe5d9c5ad36bec564b4167e54a120199f9f9ae11308e8880a539f2", [
+        ("b", "ab_cache_read"),  # was mov r0, r4, the start of the test of a request that reaches the end
     ]),
 ]
 
