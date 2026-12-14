@@ -43,10 +43,13 @@ describes each part at length), ported by ticket 0234 to the addresses of
 
 ## What differs from RainbOS 4G's core
 
-- **Not yet here.** Extension lists and Options (API 1.3 and 1.8) need IDs the address map did not find on 1.2.1, the browse screens'
-  view IDs among them, and come with the browsing extensions in ticket 0237: until then `open_list` and
-  `add_option` return -1, as the API allows when Apple's screen objects are not there ([list.c](list.c)). So the
-  core does not hook the Artists count or Apple's hold-Select add.
+- **Extension lists and Options** (API 1.3 and 1.8, [list.c](list.c), ticket 0237) are RainbOS 4G's code with
+  1.2.1's IDs: Apple's Artists, Albums, Genres and Playlists screens are views `0x263d`, `0x263c`, `0x263f` and
+  `0x263a`, their rows' strings `0x3374`, `0x3372`, `0x3375` and `0x3376`, the title element `0x264c` and the header
+  `0x264a`, found in rainbow-emu as Artists opens and as the core opened a list and a list over it (the Genres and
+  Playlists views follow the same `+0x2d` and were not opened). The counts' fields, `+0x48`'s notice and the manager's
+  On-The-Go word are 3.1.1's. The core hooks Apple's Artists count at `0x10ac14` and its hold-Select add at
+  `0xcc57c`, as on the 4G.
 - **Where the core lives.** Apple's statics begin at `0x530000`, 51,948 bytes past `osos`'s stock end, against
   233,708 on the 4G mono. The core's code fits there: it is linked at `0x523520` and is 33,692 bytes in a
   developer build, with its `.noinit` crash record after it, 33,976 bytes in all. Its working memory does not:
@@ -140,5 +143,6 @@ on the other:
   without `NOW_PLAYING_FIXES`, reads free heap from 1.2.1's heap pool and "n of N" off Now Playing. RainbOS 4G's
   Up Next run waits for Up Next and Options on the Color (tickets 0236 and 0237).
 
-RainbOS 4G's tests of the lists, every extension's memory and USB with every extension loaded wait for the tickets
-that bring those to the Color.
+RainbOS 4G's tests of every extension's memory and USB with every extension loaded wait for the tickets that bring
+those to the Color. The lists and Options are tested by the browsing extensions' Color suites in rainbos-extensions
+(Up Next's, Chapters' and Album Artists').

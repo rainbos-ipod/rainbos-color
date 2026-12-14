@@ -3,8 +3,7 @@
  * build_ext.py, with --model ipod-4g-color, into a container the core loads at boot.
  *
  * The interface is RainbOS 4G's, on the same version scale. What differs on the Color: the IDs below are 1.2.1's
- * (docs/research/4g-color-core-address-map.md), and open_list and add_option return -1 until the browsing
- * extensions' port brings extension lists to the Color (core/list.c). */
+ * (docs/research/4g-color-core-address-map.md). */
 
 #ifndef RAINBOS_H
 #define RAINBOS_H
