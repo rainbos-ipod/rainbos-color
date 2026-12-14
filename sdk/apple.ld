@@ -150,3 +150,30 @@ site_music_tick            = 0xf5b7c; /* 3.1.1 0xd1c58; `ldrb r0, [r4, #0x924]`;
 /* Words, not functions. */
 apple_script_scope         = 0x105b5da0; /* 3.1.1 0x1041bab4: the scope apple_find_global and apple_call take */
 apple_list_vtable          = 0x191ec;    /* 3.1.1 0x29030: the list view's vtable; 50 of its first 64 words agree */
+
+/* Ticket 0236: the playback extensions, Gapless, Custom EQ, Crossfeed, Mono Audio and Volume Limit. Each is
+   rainbos-4g's entry of the same name, found from the 3.1.1 code that names it: the code around each compared side by
+   side with capstone, and every reference counted. Offsets inside Apple's objects that moved are the extensions'
+   own, behind RAINBOS_MODEL_IPOD_4G_COLOR, which rainbos-tools' build_ext.py defines. */
+apple_preferences          = 0x1054eaa0; /* 3.1.1 0x103c99a8: a word, the preferences object, whose + 4 is the audio
+                                          * object; its 17 loads are at the same places as 3.1.1's 17 */
+apple_ring_setup_from_track = 0x151440; /* 3.1.1 0x11640c: 0x1974c8's return address in the track set-up,
+                                          * the caller site_gl_ring_setup finds at [sp, #28] */
+/* Custom EQ. 0x19eff0 (3.1.1's 0x154074) stores the default filter table, 0x10532910, in the table word, and the
+   second, 0x105331a8, when 0x14714c says so, as on the 4G; in rainbow-emu the Color's table word holds the second
+   and the count 55, with record 0 empty, as 3.1.1's. */
+apple_eq_filters           = 0x105331a8; /* 3.1.1 0x10392e74 */
+apple_eq_filter_count      = 0x1053290c; /* 3.1.1 0x103925d8 */
+apple_eq_filter_table      = 0x105b556c; /* 3.1.1 0x1041b5b8 */
+/* Volume Limit. 1.2.1 holds two codec drivers' register writes side by side: 0x1af130 is 3.1.1's 0x160478 for the
+   WM8975, the same instructions and fields, with 30 callers; 0x1af0b0, with 24, keeps 0x3a registers at + 0x74 for
+   another codec. rainbow-emu's Color answers as a WM8975 at I2C 0x1a, as Rockbox drives the 4G and the Color alike. */
+apple_interface            = 0x105b9134; /* 3.1.1 0x1041f138: a word, the interface object, whose + 0x18 is the
+                                          * preferences object and + 0x184c the bar's ceiling, as 3.1.1's (0xa02e8) */
+apple_codec_hp_cache       = 0x10530586; /* 3.1.1 0x1039052e: the halfword 0x19a454 mode 2 (3.1.1's 0x14fae0) keeps */
+site_codec_write           = 0x1af134; /* 3.1.1 0x16047c: 0x1af130(driver, register, value) has pushed; mov r5, r0 */
+site_reset_all_settings    = 0xddf0c;  /* 3.1.1 0xbec8c: 0xddf08, the native behind Reset All Settings, has pushed;
+                                        * its one reference is the native table at image 0x29b4f8. The preferences
+                                        * reset 0xdd55c clears + 8 on, its last flag at + 0xb54, so not the ceiling,
+                                        * which 1.2.1 keeps at + 0xb58; mov r4, r0 */
+apple_volume_set           = 0xc3808;  /* 3.1.1 0xa9d30: 0xc3828, then 0x10cf1c */
