@@ -1,0 +1,152 @@
+/* The RainbOS Color symbol file: Apple's RetailOS 1.2.1 functions and the named hook sites on the iPod 4G Color and
+ * Photo, by address in the code alias at 0, where osos runs. Names and addresses only, never Apple's bytes. It is a
+ * linker script, so the core and extensions bind to it directly.
+ *
+ * Every entry is rainbos-4g's entry of the same name, moved to its place in 1.2.1 by ticket 0178's address map
+ * (docs/research/4g-color-core-address-map.md, which gives how each was found and checked). The arguments, registers
+ * and meaning are rainbos-4g's apple.ld's unless the note says what changed; each note gives the 3.1.1 address.
+ *
+ * Left out, because 1.2.1 has no counterpart: site_marquee_stepped and site_marquee_pause (1.2.1's marquee is
+ * simpler, so Long Names needs another design) and apple_heap_free (1.2.1's allocator is a pool object, see
+ * core/core.c). Left out until an extension's port maps them: the entries rainbos-4g added after ticket 0178, such
+ * as apple_mkdir, apple_list_view, apple_preferences, apple_interface, apple_volume_set, the codec, EQ filter and
+ * fast-RAM words and the script offsets of Rating, show notes and Hold Menu. */
+
+apple_current_volume       = 0xbc488; /* 3.1.1 0xa2b60; 1.2.1 returns 0, a volume index: `mov r0, #0; mov pc, lr` */
+apple_open                 = 0xbc9d8; /* 3.1.1 0xa33d4; rewritten file layer; same (vol, path, mode) at the call
+                                       * sites. Mode 2 opens for writing and creates a missing file, but unlike
+                                       * 3.1.1 it does not truncate: delete the file first with apple_delete. Mode 4
+                                       * appends. */
+apple_read                 = 0xbcb14; /* 3.1.1 0xa34a8; rewritten file layer */
+apple_write                = 0xbcc78; /* 3.1.1 0xa38e4; rewritten file layer */
+apple_close                = 0xbc008; /* 3.1.1 0xa2188; rewritten file layer */
+apple_delete               = 0xbc2d4; /* (vol, path) -> 0, or a negative error: deletes a file. Not in rainbos-4g's
+                                       * apple.ld; found in ticket 0234, called by Apple from 0xa88b0 */
+apple_opendir              = 0xbcbe8; /* 3.1.1 0xa3790; rewritten file layer */
+apple_readdir              = 0xbc374; /* 3.1.1 0xa2970; rewritten file layer */
+apple_closedir             = 0xbc41c; /* 3.1.1 0xa2a90; rewritten file layer */
+apple_resource             = 0x7a34c; /* 3.1.1 0x72a88 */
+apple_alloc                = 0x101354; /* 3.1.1 0xd97b8; a different allocator: tail-calls `0xb21d4(pool, bytes, flags)`
+                                        * with the pool at `[0x1054f1ec]`; still `(bytes, 2)` */
+apple_free                 = 0x1015f8; /* 3.1.1 0xd9a50; same shape as 3.1.1 */
+apple_new_function         = 0x1724e0; /* 3.1.1 0x12e894 */
+apple_store_ref            = 0x116428; /* 3.1.1 0xe7658 */
+apple_find_global          = 0xa9e0c; /* 3.1.1 0x94bd0 */
+apple_call                 = 0x171cb4; /* 3.1.1 0x12e068 */
+apple_title_save           = 0xa690; /* 3.1.1 0x1ba10 */
+apple_title                = 0xa4c8; /* 3.1.1 0x1b848 */
+apple_clear_key            = 0xa660; /* 3.1.1 0x1b9e0 */
+apple_on_key               = 0xa5e4; /* 3.1.1 0x1b964 */
+apple_on_enter             = 0xa5a4; /* 3.1.1 0x1b924 */
+apple_on_return            = 0xa71c; /* 3.1.1 0x1ba9c */
+apple_list_header          = 0xa758; /* 3.1.1 0x1bad8 */
+apple_artists_count        = 0x10ac10; /* 3.1.1 0xe0498 */
+apple_browse_mode          = 0x10debc; /* 3.1.1 0xe2dac */
+apple_read_string_element  = 0xd4c30; /* 3.1.1 0xb8880; frame 4 bytes larger */
+apple_pool_text            = 0x7fe4c; /* 3.1.1 0x76c90 */
+apple_hold_pools           = 0xaf294; /* 3.1.1 0x98b48 */
+apple_release_pools        = 0x109f54; /* 3.1.1 0xdfa74 */
+apple_browse_list          = 0x6ff00; /* 3.1.1 0x6bdac; `ldrb r1, [r0, #0xab6]`, was `#0xab5` */
+apple_browse_node          = 0x74ad4; /* 3.1.1 0x6e4ac */
+apple_browse_keep          = 0x489dc; /* 3.1.1 0x4e028 */
+apple_record_artist        = 0x81c34; /* 3.1.1 0x78604 */
+site_about_version_counted = 0x7f730; /* 3.1.1 0x766d4 */
+site_parse_start           = 0xf7e9c; /* 3.1.1 0xd31b4 */
+site_import_skip           = 0xd20f4; /* 3.1.1 0xb6ec4 */
+site_artist_row_name       = 0x74c34; /* 3.1.1 0x6e60c */
+site_artist_count          = 0x78ad0; /* 3.1.1 0x71598 */
+site_artist_choose         = 0xe5a08; /* 3.1.1 0xc55b0 */
+site_keep_artist           = 0x48a7c; /* 3.1.1 0x4e0c8 */
+site_shuffle_albums        = 0xf4060; /* 3.1.1 0xd0b30 */
+site_eq_presets_made       = 0xadc00; /* 3.1.1 0x98134; the library's flag moved from `+0xbc2` to `+0xbd2`; its preset
+                                       * list likely `+0xbcc`, unchecked */
+apple_eq_preset_add        = 0xd7970; /* 3.1.1 0xbaa5c */
+apple_eq_preset_find       = 0x66188; /* 3.1.1 0x64504 */
+apple_eq_preset_choose     = 0xe61e8; /* 3.1.1 0xc5cf0 */
+apple_list_row             = 0xa3d8; /* 3.1.1 0x1b758 */
+apple_view_find            = 0x5ce10; /* 3.1.1 0x5d4e4 */
+apple_list_select          = 0xe6610; /* 3.1.1 0xc60ac */
+site_list_wheel            = 0x91f44; /* 3.1.1 0x86700 */
+apple_list_event           = 0x8c288; /* 3.1.1 0x8150c */
+apple_list_draw            = 0x5c3f0; /* 3.1.1 0x5cdc4 */
+apple_list_to_top          = 0xc526c; /* 3.1.1 0xab52c */
+apple_view_invalidate      = 0xa50fc; /* 3.1.1 0x9107c */
+apple_view_shown           = 0x11083c; /* 3.1.1 0xe3ddc */
+apple_wheel_click          = 0x64164; /* 3.1.1 0x625f4 */
+apple_ms                   = 0x703a0; /* 3.1.1 0x6c218 */
+apple_timer_init           = 0x9e7c8; /* 3.1.1 0x8bddc */
+apple_timer_period         = 0xf1098; /* 3.1.1 0xcdd84 */
+apple_timer_start          = 0xf7708; /* 3.1.1 0xd2bd0 */
+apple_timer_stop           = 0xf8d00; /* 3.1.1 0xd3aa0 */
+apple_gc_clip              = 0xeb2a4; /* 3.1.1 0xc9c2c */
+apple_gc_new               = 0x12aa8c; /* 3.1.1 0xf745c */
+apple_gc_view              = 0x69a38; /* 3.1.1 0x66efc */
+apple_gc_colour            = 0xecba8; /* 3.1.1 0xcac3c */
+apple_gc_fill              = 0xbddf4; /* 3.1.1 0xa4a38; passes the gc's colour bytes at `+0x10` and `+0x11` straight on;
+                                       * 3.1.1 converts through `0x6ca94` first */
+apple_gc_done              = 0x138608; /* 3.1.1 0x102318 */
+apple_seek                 = 0xbcb88; /* 3.1.1 0xa3588; rewritten file layer */
+apple_copybits             = 0xfe8bc; /* 3.1.1 0xd6f6c; same arguments; frame 8 bytes larger */
+site_np_string             = 0x7cf2c; /* 3.1.1 0x7492c; push is `{r4-sl, lr}`; IDs it answers moved, see resource IDs */
+site_view_draw             = 0x5c384; /* 3.1.1 0x5cd58 */
+site_text_drawn            = 0x5aa7c; /* 3.1.1 0x5bac0; the text view's byte at `+0xd4` is at `+0x1a0`; its gc at
+                                       * `+0x6c`, not `+0x68` */
+site_event                 = 0x86e24; /* 3.1.1 0x7cdf0 */
+apple_ring_empty           = 0x1703b4; /* 3.1.1 0x12c970 */
+apple_engine_wait          = 0x16c600; /* 3.1.1 0x129614 */
+apple_ring_count           = 0x164184; /* 3.1.1 0x12354c */
+apple_request_position     = 0x104580; /* 3.1.1 0xdc944 */
+site_gl_request            = 0x9bab4; /* 3.1.1 0x89d80 */
+site_gl_tick               = 0x8bd20; /* 3.1.1 0x81050 */
+site_gl_prefs_save         = 0xc14c4; /* 3.1.1 0xa79e8; flag at `+0xb60`, was `+0xb50` */
+site_gl_eof_drain          = 0x151f24; /* 3.1.1 0x116eac; queue offset `0x2e80` now a literal */
+site_gl_tx_mode            = 0x164cc4; /* 3.1.1 0x123f9c */
+site_gl_command            = 0x1517c4; /* 3.1.1 0x116774; `ldrb r0, [r4, #0x318]`; the engine's fields moved by 4 */
+site_gl_play_stop          = 0x151ea4; /* 3.1.1 0x116e30; running flag at `+0x944` */
+site_gl_output_mode        = 0x151034; /* 3.1.1 0x116000; `ldr r0, [r4, #0xe84]` */
+site_gl_ring_setup         = 0x19754c; /* 3.1.1 0x14ceec */
+site_gl_track_start        = 0x1514b4; /* 3.1.1 0x116480 */
+site_gl_track_started      = 0x1514c0; /* 3.1.1 0x11648c; `str sl, [r8, #0x944]`, was `str r0, [r8, #0x940]` */
+site_gl_other_decoder      = 0x150fa0; /* 3.1.1 0x115f60; `ldr r0, [r4, #0xe84]` */
+site_gl_wav_short          = 0x49fd8; /* 3.1.1 0x4f0d0 */
+site_gl_worker_dsp         = 0x1a7040; /* 3.1.1 0x15a8c4 */
+site_gl_worker_bytes       = 0x1a7048; /* 3.1.1 0x15a8cc */
+site_gl_mp3_open           = 0x1031c4; /* 3.1.1 0xdb594 */
+site_gl_aac_open           = 0x103aa8; /* 3.1.1 0xdbe78 */
+site_gl_import             = 0xd1b6c; /* 3.1.1 0xb693c */
+site_import_tracks         = 0xd1978; /* 3.1.1 0xb6748 */
+site_import_kind           = 0xd1e44; /* 3.1.1 0xb6c14 */
+apple_browse_nth           = 0x74a28; /* 3.1.1 0x6e400 */
+apple_file_tell            = 0x2d384; /* 3.1.1 0x39d90 */
+apple_text_width           = 0xffd48; /* 3.1.1 0xd82a4 */
+site_append                = 0x409fc; /* 3.1.1 0x47ea4 */
+apple_hold_add             = 0xcc57c; /* 3.1.1 0xb1cd4 */
+apple_append               = 0x409fc; /* 3.1.1 0x47ea4 */
+apple_add_row              = 0x3fcf8; /* 3.1.1 0x472f0 */
+apple_add_all              = 0x416bc; /* 3.1.1 0x48878 */
+apple_count_all            = 0x48830; /* 3.1.1 0x4de7c */
+apple_play_order           = 0x82a48; /* 3.1.1 0x79418 */
+apple_remove               = 0x4d4e8; /* 3.1.1 0x515e0 */
+apple_list_build_order     = 0x2de14; /* 3.1.1 0x3a768 */
+apple_list_resolve_order   = 0xb2f28; /* 3.1.1 0x9afbc */
+apple_list_valid           = 0xc3fcc; /* 3.1.1 0xaa4f4 */
+apple_list_free_cache      = 0x4fee4; /* 3.1.1 0x53a4c */
+apple_chapter_count        = 0x3177c; /* 3.1.1 0x3d67c */
+apple_chapter_start        = 0x31738; /* 3.1.1 0x3d638 */
+apple_chapter_name         = 0x31298; /* 3.1.1 0x3d198 */
+apple_play_row             = 0xc12f8; /* 3.1.1 0xa781c */
+apple_play_seek            = 0xc36ec; /* 3.1.1 0xa9c14 */
+site_np_counter            = 0x7d550; /* 3.1.1 0x74f0c */
+site_np_elapsed            = 0x7d4bc; /* 3.1.1 0x74e74; the frame is 4 bytes smaller: `sp + 0x1f8` for 3.1.1's
+                                       * `0x1fc` */
+apple_audio_chapters       = 0xc1b8c; /* 3.1.1 0xa80ac; same tests (`-0x31`, `-3`, `+0x2ac`); calls `0xc1d4c` where
+                                       * 3.1.1 branches to `0xdc728` */
+apple_audio_chapter        = 0xc1c8c; /* 3.1.1 0xa81a8 */
+site_notes_title           = 0x799c0; /* 3.1.1 0x72400 */
+site_notes_length          = 0x7986c; /* 3.1.1 0x722b0 */
+site_notes_text            = 0x79918; /* 3.1.1 0x72358 */
+site_music_tick            = 0xf5b7c; /* 3.1.1 0xd1c58; `ldrb r0, [r4, #0x924]`; the browse object is in r5, not r4 */
+
+/* Words, not functions. */
+apple_script_scope         = 0x105b5da0; /* 3.1.1 0x1041bab4: the scope apple_find_global and apple_call take */
+apple_list_vtable          = 0x191ec;    /* 3.1.1 0x29030: the list view's vtable; 50 of its first 64 words agree */
