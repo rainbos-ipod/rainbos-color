@@ -31,6 +31,9 @@ extern u32 apple_resource(u32 type, int id);
 /* audio.c */
 extern int core_add_audio(unsigned order, rainbos_audio stage);
 
+/* eq.c */
+extern int core_eq_fast_init(void);
+
 /* crash.c */
 extern void crash_boot(void (*log)(const char *));
 extern void crash_poll(void);
@@ -1635,6 +1638,8 @@ void core_boot(u32 driver)
     if (state.booted)
         return;
     boot();
+    if (!core_eq_fast_init())
+        api_log("eq: fast RAM at 0x40000314 does not hold the core's filter passes; the EQ runs them from SDRAM");
     crash_boot(api_log);
     load_extensions();
     menus_ready = 1;

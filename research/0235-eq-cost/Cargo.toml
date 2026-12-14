@@ -1,0 +1,13 @@
+[package]
+name = "eq-cost"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "GPL-3.0-only"
+
+# Pinned to a committed revision of rainbow-emu with the 4G Color (--model color), so other work in progress cannot
+# change the counts.
+[dependencies]
+rainbow-emu = { git = "file:///Users/michael/code/rainbow-emu", rev = "fb36df5" }
+
+[workspace]
