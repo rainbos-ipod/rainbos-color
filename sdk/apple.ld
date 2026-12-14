@@ -177,3 +177,53 @@ site_reset_all_settings    = 0xddf0c;  /* 3.1.1 0xbec8c: 0xddf08, the native beh
                                         * reset 0xdd55c clears + 8 on, its last flag at + 0xb54, so not the ceiling,
                                         * which 1.2.1 keeps at + 0xb58; mov r4, r0 */
 apple_volume_set           = 0xc3808;  /* 3.1.1 0xa9d30: 0xc3828, then 0x10cf1c */
+
+/* Ticket 0237: the browsing extensions, Up Next, Album Artists, Album Mix, Chapters, Lyrics, Quick Scroll, Long Names
+   and Hold Menu. Script IDs under rainbos-4g's names (ticket 0231's block there), each 1.2.1 function paired with
+   3.1.1's in TCmd 0x2380 by header and bytecode, its pushes renumbered as the address map's script IDs are; each
+   note gives 3.1.1's number. */
+apple_global_controller      = 0xba0;  /* 0x99d, the screen controller */
+apple_global_list            = 0xba1;  /* 0x99e, the list */
+apple_global_browse          = 0xbb1;  /* 0x9ad, the browse object */
+apple_function_default_keys  = 0x946;  /* 0x79e, restores Play/Pause's default keys */
+apple_function_push          = 0x8ec;  /* 0x74a, (screen) pushes a screen */
+apple_function_back          = 0x8e6;  /* 0x744, Menu's back */
+apple_function_artists       = 0x9eb;  /* 0x83a, Music > Artists, the item's action */
+apple_function_artists_click = 0x9ee;  /* 0x83d, Artists' handler for (3, 0x6f) */
+apple_function_artists_2_6f  = 0x9ef;  /* 0x83e, Artists' handler for (2, 0x6f) */
+apple_function_artists_3_10  = 0x9f0;  /* 0x83f, Artists' handler for (3, 0x10) */
+apple_function_audiobooks    = 0x9bf;  /* 0x812, Music > Audiobooks, the item's action */
+apple_function_now_playing   = 0x986;  /* 0x7dc, opens Now Playing */
+apple_function_time_bar      = 0x999;  /* 0x7ee, Now Playing's time bar; 158 bytes of code against 144 */
+apple_function_show_notes    = 0xa04;  /* 0x853, the podcast's step to the show notes */
+apple_function_notes_screen  = 0xa05;  /* 0x854, the show notes screen, view 0x330a (3.1.1's 0x3309) */
+apple_function_notes_select  = 0xa06;  /* 0x855, the show notes' Select and idle timer */
+apple_member_podcast_test    = 0x141;  /* 0x139, the browse object's member: is a podcast playing */
+/* Hold Menu: script 2120, function 0x9f9, its code-length half-word and first 14 code bytes from here, and the IDs
+   its code names. */
+apple_script_hold_menu = 0x275cb0;     /* 0x1bb168 */
+apple_global_hold      = 0xbb0;        /* 0x9ac, the hold handler's object */
+apple_member_backlight = 0xd1;         /* 0xcd, its backlight toggle */
+apple_function_quiet   = 0x8ee;        /* 0x74c, script 1868 */
+apple_function_home    = 0x8e3;        /* 0x73f, script 1855 */
+/* Lyrics' script words, each at the same place in its function as on 3.1.1: 0x9a8 (0x7fb) + 68, 0xa06 (0x855)
+   + 26 and + 30, 0xa07 (0x856) + 32 and + 36. */
+apple_script_rating_done = 0x27425c;      /* 0x1b9818 */
+apple_script_notes_test = 0x27611c;       /* 0x1bb5d4 */
+apple_script_notes_test_next = 0x276120;  /* 0x1bb5d8 */
+apple_script_notes_timer = 0x276184;      /* 0x1bb63c */
+apple_script_notes_timer_next = 0x276188; /* 0x1bb640 */
+/* Resource IDs the browsing extensions name (rainbos-4g's ticket 0231 block), found in ticket 0237's runs: the
+   Music menu (ticket 0234), Apple's list screens as the core's list.c opens them, and the title and header that
+   Artists' action names (apple_title and apple_list_header's arguments). */
+apple_menu_music       = 0x2618;  /* 0x25ee */
+apple_view_artists     = 0x263d;  /* 0x2610 */
+apple_view_albums      = 0x263c;  /* 0x260f */
+apple_view_genres      = 0x263f;  /* 0x2612 */
+apple_view_playlists   = 0x263a;  /* 0x260d */
+apple_view_list_header = 0x264a;  /* 0x261d */
+apple_view_title       = 0x264c;  /* 0x261f */
+apple_string_np_counter    = 0x332a;  /* 0x3326, Now Playing's counter, "3 of 12" (address map) */
+apple_string_notes_title   = 0x5581;  /* 0x5001, the show notes' title (address map: the provider 0x7d7c4) */
+apple_string_notes_length  = 0x5582;  /* 0x5002, its length */
+apple_string_notes_text    = 0x5584;  /* 0x5004, its description */
