@@ -367,3 +367,27 @@ np_build_order_stock:
     ldr     pc, =0x2de18
     .ltorg
 @ --- end of Now Playing list fix ---
+@ Extension lists and Options (list.c, ticket 0237).
+    .section .text.hooks, "ax"
+@ Apple's Artists count 0x10ac10 (3.1.1's 0xe0498), after its push, as an Artists list opens: no extension list
+@ shows from here on.
+HOOK hook_artists_recount, core_artists_recount, mov r4, r0
+
+@ Apple's hold-Select add to On-The-Go 0xcc57c (3.1.1's 0xb1cd4), at its first instruction: r0 the manager and r1 the
+@ row. A `b` replaces the push, since lr still holds the caller's return there. core_hold(&r0) may open Options and
+@ point r0 at a stand-in that makes the add return at once. Then this runs the push and goes on after it.
+    .global hook_hold
+hook_hold:
+    stmfd   sp!, {r0-r4, r12, lr}
+    mrs     r4, cpsr
+    stmfd   sp!, {r4}
+    add     r0, sp, #4
+    bl      core_hold
+    ldmfd   sp!, {r4}
+    msr     cpsr_f, r4
+    ldmfd   sp!, {r0-r4, r12, lr}
+    .global hook_hold_displaced
+hook_hold_displaced:
+    push    {r1-r7, lr}
+    ldr     pc, =0xcc580
+    .ltorg

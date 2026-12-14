@@ -667,3 +667,40 @@ means checked in the emulator or the image, P that a player still has to confirm
   firmware sets, and 3.1.1 plays the same books at their speed in RainbOS 4G's same test, so 3.1.1 must convert
   22.05 kHz audio in software and 1.2.1 must hand it to the I2S as it is, presumably with the codec set to 22.05 kHz,
   which rainbow-emu does not model. Not checked in the code. The tests time playback on 44.1 kHz books.
+
+## Since then: the browsing extensions (ticket 0237)
+
+Found in rainbow-emu `--model color` with the core, over GDB and through a scratch extension's log, and by reading the
+image beside 3.1.1's. V as above.
+
+- **Lists (V).** Opening Artists calls `apple_title_save` and `apple_title` with element `0x264c` (3.1.1's `0x261f`)
+  and `apple_list_header` with `0x264a` (`0x261d`). A list the core opened showed on view `0x263d` (Artists'
+  screen, 3.1.1's `0x2610`), and one opened over it on `0x263c` (Albums', `0x260f`); Genres' and Playlists' are
+  likely `0x263f` and `0x263a` by the same `+0x2d`, not seen. The list's `+0x20` and `+0x24`, the view's ID at
+  `+0x1c`, the controller's level at `+0x104` with the level under it at `+4` and its on-enter handler at `+8`, the
+  counts' fields `+0x150c`, `+0x1504`, `+0x1510` and `+0x1514`, the browse object's `+0x48` notice, and the
+  manager's On-The-Go `+0x48`, filter `+0xa78` and order `+0xa74` are 3.1.1's. The browse rows' strings are
+  `0x336f` (Songs), `0x3372` (Albums), `0x3373` (Composers), `0x3374` (Artists), `0x3375` (Genres), `0x3376`
+  (Playlists): 3.1.1's plus 8.
+- **Script IDs (V).** Paired in `TCmd` `0x2380` by header and bytecode: Artists' action and handlers `0x9eb` to
+  `0x9f0` (3.1.1's `0x83a` to `0x83f`), Now Playing `0x986` (`0x7dc`), the time bar `0x999` (`0x7ee`, 158 bytes of
+  code against 144), the show notes `0xa04` to `0xa07` (`0x853` to `0x856`), the podcast test member `0x141`
+  (`0x139`); the show notes' view is `0x330a` (`0x3309`). Lyrics' five script words sit at the same offsets in their
+  functions as on 3.1.1, all word-aligned: `0x27425c`, `0x27611c`, `0x276120`, `0x276184`, `0x276188`.
+- **The browse object (V).** With a podcast playing, the show notes' provider is at `+0x19dc` (3.1.1's `+0x19b4`)
+  and the podcast flag, the byte the podcast test member reads, at `+0x19e0` (`+0x1999`); the title is at `+0x28`.
+  The music tick has the browse object in r5. The show notes' length getter loads r4 with a constant on the way to
+  its site when an item has no length, so the provider is `r5 - 0x50` there; the string objects hold their text at
+  `+4`. The show notes leave out an empty release date line.
+- **The list view (V).** 1.2.1's list view has a word more before `+0x78`: the visible rectangle, the cursor, the
+  first row, the row count, the direction and the wheel accelerator are at `+0x7c`, `+0x94`, `+0xa0`, `+0xa4`,
+  `+0xa8` and `+0xe8`; the content rectangle at `+0x58` and the vtable slots `+0x24`, `+0x60` and `+0x120` are
+  3.1.1's. The accelerator's multiplier, moved positions and slowest speed are at its `+0xc`, `+0x10` and `+0x28`.
+- **Timers (V in rainbow-emu, P on a player).** A timer `apple_timer_init` sets up in an extension's memory never
+  sent its `'time'` event when named by its address in the alias at 0, where extensions are linked; named through
+  SDRAM's window, `0x10000000` up, it did. Quick Scroll's letter mode ends by such a timer.
+- **Preferences (V).** The word `0x1054eaa0`, 3.1.1's `0x103c99a8`, is still 0 at 25 s with nothing played; it is
+  set by the first play. The audio object it leads to is at `0x11ef433c` on a FAT32 testlib disk with Chapters and Up
+  Next loaded; its position at `+0x2778` is stored by the seek `0xc36ec` at `0xc3794`, as on 3.1.1.
+- **Now Playing's counter** is `0x332a`, as the table says, and its frame keeps the view at `sp + 0x428`: 1.2.1's
+  string provider pushes one register more and reserves 4 bytes less.

@@ -150,3 +150,80 @@ site_music_tick            = 0xf5b7c; /* 3.1.1 0xd1c58; `ldrb r0, [r4, #0x924]`;
 /* Words, not functions. */
 apple_script_scope         = 0x105b5da0; /* 3.1.1 0x1041bab4: the scope apple_find_global and apple_call take */
 apple_list_vtable          = 0x191ec;    /* 3.1.1 0x29030: the list view's vtable; 50 of its first 64 words agree */
+
+/* Ticket 0236: the playback extensions, Gapless, Custom EQ, Crossfeed, Mono Audio and Volume Limit. Each is
+   rainbos-4g's entry of the same name, found from the 3.1.1 code that names it: the code around each compared side by
+   side with capstone, and every reference counted. Offsets inside Apple's objects that moved are the extensions'
+   own, behind RAINBOS_MODEL_IPOD_4G_COLOR, which rainbos-tools' build_ext.py defines. */
+apple_preferences          = 0x1054eaa0; /* 3.1.1 0x103c99a8: a word, the preferences object, whose + 4 is the audio
+                                          * object; its 17 loads are at the same places as 3.1.1's 17 */
+apple_ring_setup_from_track = 0x151440; /* 3.1.1 0x11640c: 0x1974c8's return address in the track set-up,
+                                          * the caller site_gl_ring_setup finds at [sp, #28] */
+/* Custom EQ. 0x19eff0 (3.1.1's 0x154074) stores the default filter table, 0x10532910, in the table word, and the
+   second, 0x105331a8, when 0x14714c says so, as on the 4G; in rainbow-emu the Color's table word holds the second
+   and the count 55, with record 0 empty, as 3.1.1's. */
+apple_eq_filters           = 0x105331a8; /* 3.1.1 0x10392e74 */
+apple_eq_filter_count      = 0x1053290c; /* 3.1.1 0x103925d8 */
+apple_eq_filter_table      = 0x105b556c; /* 3.1.1 0x1041b5b8 */
+/* Volume Limit. 1.2.1 holds two codec drivers' register writes side by side: 0x1af130 is 3.1.1's 0x160478 for the
+   WM8975, the same instructions and fields, with 30 callers; 0x1af0b0, with 24, keeps 0x3a registers at + 0x74 for
+   another codec. rainbow-emu's Color answers as a WM8975 at I2C 0x1a, as Rockbox drives the 4G and the Color alike. */
+apple_interface            = 0x105b9134; /* 3.1.1 0x1041f138: a word, the interface object, whose + 0x18 is the
+                                          * preferences object and + 0x184c the bar's ceiling, as 3.1.1's (0xa02e8) */
+apple_codec_hp_cache       = 0x10530586; /* 3.1.1 0x1039052e: the halfword 0x19a454 mode 2 (3.1.1's 0x14fae0) keeps */
+site_codec_write           = 0x1af134; /* 3.1.1 0x16047c: 0x1af130(driver, register, value) has pushed; mov r5, r0 */
+site_reset_all_settings    = 0xddf0c;  /* 3.1.1 0xbec8c: 0xddf08, the native behind Reset All Settings, has pushed;
+                                        * its one reference is the native table at image 0x29b4f8. The preferences
+                                        * reset 0xdd55c clears + 8 on, its last flag at + 0xb54, so not the ceiling,
+                                        * which 1.2.1 keeps at + 0xb58; mov r4, r0 */
+apple_volume_set           = 0xc3808;  /* 3.1.1 0xa9d30: 0xc3828, then 0x10cf1c */
+
+/* Ticket 0237: the browsing extensions, Up Next, Album Artists, Album Mix, Chapters, Lyrics, Quick Scroll, Long Names
+   and Hold Menu. Script IDs under rainbos-4g's names (ticket 0231's block there), each 1.2.1 function paired with
+   3.1.1's in TCmd 0x2380 by header and bytecode, its pushes renumbered as the address map's script IDs are; each
+   note gives 3.1.1's number. */
+apple_global_controller      = 0xba0;  /* 0x99d, the screen controller */
+apple_global_list            = 0xba1;  /* 0x99e, the list */
+apple_global_browse          = 0xbb1;  /* 0x9ad, the browse object */
+apple_function_default_keys  = 0x946;  /* 0x79e, restores Play/Pause's default keys */
+apple_function_push          = 0x8ec;  /* 0x74a, (screen) pushes a screen */
+apple_function_back          = 0x8e6;  /* 0x744, Menu's back */
+apple_function_artists       = 0x9eb;  /* 0x83a, Music > Artists, the item's action */
+apple_function_artists_click = 0x9ee;  /* 0x83d, Artists' handler for (3, 0x6f) */
+apple_function_artists_2_6f  = 0x9ef;  /* 0x83e, Artists' handler for (2, 0x6f) */
+apple_function_artists_3_10  = 0x9f0;  /* 0x83f, Artists' handler for (3, 0x10) */
+apple_function_audiobooks    = 0x9bf;  /* 0x812, Music > Audiobooks, the item's action */
+apple_function_now_playing   = 0x986;  /* 0x7dc, opens Now Playing */
+apple_function_time_bar      = 0x999;  /* 0x7ee, Now Playing's time bar; 158 bytes of code against 144 */
+apple_function_show_notes    = 0xa04;  /* 0x853, the podcast's step to the show notes */
+apple_function_notes_screen  = 0xa05;  /* 0x854, the show notes screen, view 0x330a (3.1.1's 0x3309) */
+apple_function_notes_select  = 0xa06;  /* 0x855, the show notes' Select and idle timer */
+apple_member_podcast_test    = 0x141;  /* 0x139, the browse object's member: is a podcast playing */
+/* Hold Menu: script 2120, function 0x9f9, its code-length half-word and first 14 code bytes from here, and the IDs
+   its code names. */
+apple_script_hold_menu = 0x275cb0;     /* 0x1bb168 */
+apple_global_hold      = 0xbb0;        /* 0x9ac, the hold handler's object */
+apple_member_backlight = 0xd1;         /* 0xcd, its backlight toggle */
+apple_function_quiet   = 0x8ee;        /* 0x74c, script 1868 */
+apple_function_home    = 0x8e3;        /* 0x73f, script 1855 */
+/* Lyrics' script words, each at the same place in its function as on 3.1.1: 0x9a8 (0x7fb) + 68, 0xa06 (0x855)
+   + 26 and + 30, 0xa07 (0x856) + 32 and + 36. */
+apple_script_rating_done = 0x27425c;      /* 0x1b9818 */
+apple_script_notes_test = 0x27611c;       /* 0x1bb5d4 */
+apple_script_notes_test_next = 0x276120;  /* 0x1bb5d8 */
+apple_script_notes_timer = 0x276184;      /* 0x1bb63c */
+apple_script_notes_timer_next = 0x276188; /* 0x1bb640 */
+/* Resource IDs the browsing extensions name (rainbos-4g's ticket 0231 block), found in ticket 0237's runs: the
+   Music menu (ticket 0234), Apple's list screens as the core's list.c opens them, and the title and header that
+   Artists' action names (apple_title and apple_list_header's arguments). */
+apple_menu_music       = 0x2618;  /* 0x25ee */
+apple_view_artists     = 0x263d;  /* 0x2610 */
+apple_view_albums      = 0x263c;  /* 0x260f */
+apple_view_genres      = 0x263f;  /* 0x2612; by the others' +0x2d, not opened in a run */
+apple_view_playlists   = 0x263a;  /* 0x260d; by the others' +0x2d, not opened in a run */
+apple_view_list_header = 0x264a;  /* 0x261d */
+apple_view_title       = 0x264c;  /* 0x261f */
+apple_string_np_counter    = 0x332a;  /* 0x3326, Now Playing's counter, "3 of 12" (address map) */
+apple_string_notes_title   = 0x5581;  /* 0x5001, the show notes' title (address map: the provider 0x7d7c4) */
+apple_string_notes_length  = 0x5582;  /* 0x5002, its length */
+apple_string_notes_text    = 0x5584;  /* 0x5004, its description */

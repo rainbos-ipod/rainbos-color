@@ -36,7 +36,8 @@ This repository holds the RainbOS Color core, its extension SDK, the example ext
 the 4G Color's research notes. It is set up as [rainbos-4g](https://github.com/rainbos-ipod/rainbos-4g) is, and
 uses the same shared tools from [rainbos-tools](https://github.com/rainbos-ipod/rainbos-tools), checked out beside
 it, under the model id `ipod-4g-color`. The extensions live in
-[rainbos-extensions](https://github.com/rainbos-ipod/rainbos-extensions); none lists the 4G Color yet. The tests
+[rainbos-extensions](https://github.com/rainbos-ipod/rainbos-extensions); those that list `ipod-4g-color` have Color
+suites there. The tests
 run in [rainbow-emu](https://github.com/rainbos-ipod/rainbow-emu) with `--model color`.
 
 ## Building

@@ -959,9 +959,13 @@ void core_unmount(void)
 static void *api_alloc(u32 bytes);
 static void counted_free(void *block);
 
-/* Options are not on the 4G Color yet (list.c): the core registers no title for them. */
+/* Options' title is registered with the first option, so that a boot with none registers nothing. */
 static int api_add_option(unsigned order, const struct rainbos_option *option)
 {
+    static unsigned title;
+    if (!title && option && !(title = api_register_string("Options")))
+        return -1;
+    list_options_title(title);
     return list_add_option(order, option);
 }
 
@@ -1668,6 +1672,13 @@ void core_about_version(char *text)
     do
         text[i] = row[i];
     while (row[i++]);
+}
+
+/* Apple's Artists count, 0x10ac10, as an Artists list opens: no extension list shows from here on. */
+void core_artists_recount(void)
+{
+    init();
+    list_left();
 }
 
 void core_import(void)

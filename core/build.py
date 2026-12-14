@@ -54,6 +54,8 @@ HOOKS = [
     (0x07F720, 0xE3A020FF, "hook_about_version", "bl"),  # mov r2, #0xff: About's version text has been formatted
     (0x150C38, 0xE1A04000, "hook_dsp_out", "bl"),  # mov r4, r0: the DSP chain has run the EQ on an output slot
     (0x0D8AD8, 0xE92D4008, "hook_unmount", "b"),  # push {r3, lr}: disk mode is about to unmount the data volume
+    (0x10AC14, 0xE1A04000, "hook_artists_recount", "bl"),  # mov r4, r0: Apple's Artists count, after its push
+    (0x0CC57C, 0xE92D40FE, "hook_hold", "b"),  # push {r1-r7, lr}: Apple's hold-Select add, which opens Options
     # bl 0xff464: Apple's heap is about to get its region; core_heap_region ends it where the core's .bss begins.
     (0x09F1FC, 0xEB018098, "core_heap_region", "bl"),
     # Apple's exception vectors, on both cores (ticket 0098, crash.S): each `b` to Apple's handler, which reboots on
