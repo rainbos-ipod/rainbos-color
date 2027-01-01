@@ -137,6 +137,22 @@ WAV_FIXES = [
 # --- end of WAV fix ---
 
 
+# --- IDE DMA 16-byte alignment fix (tickets 0293, 0295) ---
+# PP5020 IDE DMA requires 16-byte-aligned buffers, but IdeBlockDevice::read and ::write only check `tst r0, #3`
+# before using DMA instead of their built-in PIO fallback. On HFS+, HfsFile's 512-byte sector buffer is only
+# 4-byte aligned, so IDE DMA leaves unaligned 4-12 byte heads or tails unwritten. Changing `tst r0, #3` to
+# `tst r0, #15` routes unaligned transfers through PIO while keeping 16-byte-aligned transfers on DMA.
+IDE_DMA_FIXES = [
+    (0xD56A0, "520fa62c59f7af6bd4396343be7d2798a2a10bac2a2db5f92a8e38338f7fcae4", [
+        0xE310000F,          # tst r0, #15, was tst r0, #3 (IdeBlockDevice::read)
+    ]),
+    (0x11501C, "520fa62c59f7af6bd4396343be7d2798a2a10bac2a2db5f92a8e38338f7fcae4", [
+        0xE310000F,          # tst r0, #15, was tst r0, #3 (IdeBlockDevice::write)
+    ]),
+]
+# --- end of IDE DMA fix ---
+
+
 # --- Long audiobook fixes (ticket 0071, ported by ticket 0235) ---
 # Apple's limits on long audiobooks that ticket 0052 measured on 3.1.1 (rainbos-4g's
 # docs/research/audiobook-limits-measured.md); 1.2.1 has all four, in code that matches 3.1.1's but for addresses.
@@ -355,7 +371,7 @@ def main():
             "data": struct.pack("<I", branch(site, syms[stub], how == "bl")).hex(),
             "expect_sha256": hashlib.sha256(old).hexdigest(),
         })
-    for site, stock_sha256, words in SHUFFLE_FIXES + WAV_FIXES:
+    for site, stock_sha256, words in SHUFFLE_FIXES + WAV_FIXES + IDE_DMA_FIXES:
         data = shuffle_fix_bytes(site, words)
         if stock is not None and hashlib.sha256(stock[site:site + len(data)]).hexdigest() != stock_sha256:
             sys.exit(f"the stock binary does not hold the code the fix at {site:#x} replaces")
@@ -385,8 +401,8 @@ def main():
                        "stops the presets clipping, a faster EQ with Apple's output, a WAV fix that plays each WAV "
                        "track's last 1,152 frames, fixes for long audiobooks: version 1 mdhd, exact seek positions, "
                        "chapter times at any timescale and up to 1,024 chapters, a Now Playing list that costs 20 "
-                       "bytes a track less, and About's Version row reading "
-                       f"\"RainbOS {a.version}\" on the 4G Color's RetailOS 1.2.1 (tickets 0234 and 0235).",
+                       "bytes a track less, an IDE DMA 16-byte alignment fix, and About's Version row reading "
+                       f"\"RainbOS {a.version}\" on the 4G Color's RetailOS 1.2.1 (tickets 0234, 0235 and 0295).",
         "stock_sha256": STOCK_SHA256,
         "writes": writes,
     }

@@ -38,6 +38,10 @@ describes each part at length), ported by ticket 0234 to the addresses of
     (`0xd2dc4`), which 1.2.1 rewrote but did not fix.
   - **Now Playing list fix.** `NOW_PLAYING_FIXES` branches over the first instruction of `0x795cc`, `0x673f0` and
     `0x2de14` to [now_playing.c](now_playing.c), so Shuffle Songs costs 20 bytes a track less.
+  - **IDE DMA 16-byte alignment fix.** `IDE_DMA_FIXES` changes `tst r0, #3` to `tst r0, #15` in
+    `IdeBlockDevice::read` (`0xd56a0`) and `IdeBlockDevice::write` (`0x11501c`), routing non-16-byte-aligned
+    transfers (such as HFS+ 512-byte sector buffers) through Apple's PIO fallback while keeping 16-byte-aligned
+    transfers on DMA (tickets 0293 and 0295).
 
   The address map's last section has what the runs showed.
 
